@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "Ludo Extreme",
+    "slug": "ludo-extreme",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#143A8E",
+    "android": {
+      "package": "com.ludoextreme.game",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#143A8E"
+      }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "cf34302a-d7df-40a6-b0cd-90c6c93df8e3"
+      }
+    },
+    "owner": "mohammadasifshahid",
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ],
+      "expo-status-bar",
+      "expo-audio",
+      "expo-asset"
+    ]
+  }
+}

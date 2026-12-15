@@ -1,0 +1,5 @@
+{
+  "type": "module",
+  "private": true,
+  "description": "Pure game rules shared by the Expo app and the Node server. No dependencies."
+}
