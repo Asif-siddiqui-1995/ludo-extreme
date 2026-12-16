@@ -1,5 +1,6 @@
 import React, { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import { colors, onPlayerColor } from '../theme/colors';
 import { PANEL_HEIGHT } from '../theme/scale';
 import Dice3D from './Dice3D';
 import { RobotArt } from './HomeArt';
@@ -28,33 +29,31 @@ function makeStyles(s) {
       panel: {
         width: Math.ceil(118 * s + 16 * s + 2 * Math.max(2, 3 * s)),
         height: Math.round(PANEL_HEIGHT * s),
-        backgroundColor: '#0B2263EB',
+        backgroundColor: colors.surface,
         borderRadius: 16 * s,
         borderWidth: Math.max(2, 3 * s),
-        borderColor: '#FFE08A66',
+        borderColor: colors.border,
         paddingHorizontal: 8 * s,
         paddingVertical: 7 * s,
         justifyContent: 'space-between',
       },
-      panelActive: { borderColor: '#FFC928', backgroundColor: '#13368A' },
+      panelActive: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
       row: { flexDirection: 'row', alignItems: 'center', gap: 8 * s },
       rowMirrored: { flexDirection: 'row-reverse' },
       avatar: {
-        width: 54 * s, height: 54 * s, borderRadius: 12 * s, alignItems: 'center', justifyContent: 'center',
-        borderWidth: Math.max(2, 3 * s), borderColor: '#FFFFFF66',
+        width: 54 * s, height: 54 * s, borderRadius: 27 * s, alignItems: 'center', justifyContent: 'center',
       },
-      avatarActive: { borderColor: '#7CFF6B' },
-      avatarText: { color: '#FFFFFF', fontSize: 24 * s, fontWeight: '900', textShadowColor: '#0007', textShadowRadius: 3 },
+      avatarText: { fontSize: 24 * s, fontWeight: '900' },
       diceSlot: {
-        width: 56 * s, height: 56 * s, borderRadius: 12 * s, borderWidth: 2, borderColor: '#FFFFFF30',
-        backgroundColor: '#FFFFFF12', alignItems: 'center', justifyContent: 'center',
+        width: 56 * s, height: 56 * s, borderRadius: 12 * s, borderWidth: 2, borderColor: colors.border,
+        backgroundColor: colors.well, alignItems: 'center', justifyContent: 'center',
       },
       dieIdle: { opacity: 0.6 },
       diceShadow: {
         position: 'absolute', top: 8 * s, width: 44 * s, height: 44 * s, borderRadius: 13 * s, backgroundColor: '#000000',
       },
       infoRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 * s },
-      name: { color: '#FFFFFF', fontWeight: '900', fontSize: 13 * s, flexShrink: 1 },
+      name: { color: colors.text, fontWeight: '800', fontSize: 13 * s, flexShrink: 1 },
     }),
   };
 }
@@ -134,7 +133,7 @@ function DiceBox({ visible, highlighted, value, rollKey, canRoll, onRoll, color,
       disabled={!canRoll}
       onPress={onRoll}
       hitSlop={8}
-      style={[ui.sheet.diceSlot, highlighted && { borderColor: color, backgroundColor: '#FFFFFF22' }]}
+      style={[ui.sheet.diceSlot, highlighted && { borderColor: color, backgroundColor: colors.surface }]}
     >
       {visible ? (
         <>
@@ -159,10 +158,10 @@ function PlayerPanel({ name, playerColor, isBot, corner, maxWidth, scale = 1, is
   return (
     <View style={[ui.sheet.panel, { maxWidth }, isCurrent && ui.sheet.panelActive]}>
       <View style={[ui.sheet.row, mirrored && ui.sheet.rowMirrored]}>
-        <View style={[ui.sheet.avatar, { backgroundColor: color }, isCurrent && ui.sheet.avatarActive]}>
+        <View style={[ui.sheet.avatar, { backgroundColor: color }]}>
           {isBot
-            ? <RobotArt height={36 * scale} />
-            : <Text style={ui.sheet.avatarText}>{name.slice(0, 1).toUpperCase()}</Text>}
+            ? <RobotArt height={33 * scale} />
+            : <Text style={[ui.sheet.avatarText, { color: onPlayerColor(color) }]}>{name.slice(0, 1).toUpperCase()}</Text>}
         </View>
         <DiceBox
           visible={isCurrent || rolled !== null}

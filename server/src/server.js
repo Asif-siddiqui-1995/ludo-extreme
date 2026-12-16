@@ -5,7 +5,7 @@ import { rateLimit } from 'express-rate-limit';
 import { Server } from 'socket.io';
 import { registerSocketHandlers } from './sockets/socketHandlers.js';
 
-export function createGameServer() {
+export function createGameServer(options) {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '16kb' }));
@@ -22,7 +22,7 @@ export function createGameServer() {
     maxHttpBufferSize: 16 * 1024,
     cors: { origin: true, methods: ['GET', 'POST'] },
   });
-  const { rooms } = registerSocketHandlers(io);
+  const { rooms } = registerSocketHandlers(io, options);
 
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok', rooms: rooms.size, connections: io.engine.clientsCount });

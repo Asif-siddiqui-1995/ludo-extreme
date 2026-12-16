@@ -1,88 +1,77 @@
-import React, { memo, useRef } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
-import Svg, { Defs, Path, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
-import useFocusedLoop from './useFocusedLoop';
+import React, { memo } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
-// Every Svg is kept in memory as a bitmap of its own size. The stage and the rays
-// are soft and larger than the screen, so they are drawn at half size and
-// stretched, which takes a quarter of the memory.
-const SOFT = 2;
+export const WAVE_HEIGHT = 58;
 
-const RAY_COUNT = 14;
-const RAYS = Array.from({ length: RAY_COUNT }, (_, index) => {
-  const point = (turn) => {
-    const angle = (turn * 2 * Math.PI) / RAY_COUNT;
-    return `${50 + 50 * Math.cos(angle)},${50 + 50 * Math.sin(angle)}`;
-  };
-  return `50,50 ${point(index - 0.24)} ${point(index + 0.24)}`;
-});
-
-// Sparkles as [x, y, size, phase], positions as a share of the screen.
-const SPARKLES = [
-  [0.08, 0.16, 16, 0], [0.9, 0.13, 20, 0.35], [0.15, 0.35, 12, 0.6], [0.94, 0.33, 14, 0.15],
-  [0.05, 0.52, 18, 0.45], [0.88, 0.49, 12, 0.75], [0.5, 0.1, 11, 0.5],
+// Slanted rounded bars as [side, offset, top as a share of the height, length, color].
+const BARS = [
+  ['left', -44, 0.275, 124, '#FBEBDD'], ['left', -62, 0.335, 132, '#FBEFE4'],
+  ['right', -26, 0.465, 74, '#DFE6FB'], ['right', -42, 0.5, 92, '#DFE6FB'],
 ];
-const SPARKLE = 'M50 0 Q54 46 100 50 Q54 54 50 100 Q46 54 0 50 Q46 46 50 0 Z';
 
-// Spotlit stage behind every screen: light rays turning slowly around
-// `focusY`, darker edges and twinkling sparkles. `still` stops all movement,
-// for screens where the player needs to concentrate.
-function Backdrop({ width, height, focusY, still = false }) {
-  const turn = useRef(new Animated.Value(0)).current;
-  const twinkle = useRef(new Animated.Value(0)).current;
-
-  useFocusedLoop(() => [[turn, 60000], [twinkle, 4200]].map(([value, duration]) => {
-    value.setValue(0); // a loop repeats from wherever it was started
-    return Animated.loop(Animated.timing(value, { toValue: 1, duration, easing: Easing.linear, useNativeDriver: true }));
-  }), !still);
-
-  const rays = Math.max(width * 1.9, height * 0.95);
-  const raysDrawn = rays / SOFT;
+// Still, pale shapes behind every screen. Small separate pictures instead
+// of one the size of the screen, to save memory.
+function Backdrop({ width, height, s, bottomInset = 0 }) {
+  const radius = 71 * s;
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.clip]}>
-      <View style={{ position: 'absolute', left: (width - width / SOFT) / 2, top: (height - height / SOFT) / 2, transform: [{ scale: SOFT }] }}>
-        <Svg width={width / SOFT} height={height / SOFT} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
-          <Defs>
-            <RadialGradient id="stage" gradientUnits="userSpaceOnUse" cx={width / 2} cy={focusY} r={height * 0.68}>
-              <Stop offset="0" stopColor="#4FA3FF" />
-              <Stop offset="0.4" stopColor="#2360CF" />
-              <Stop offset="1" stopColor="#0A1C57" />
-            </RadialGradient>
-          </Defs>
-          <Rect width={width} height={height} fill="url(#stage)" />
-        </Svg>
-      </View>
-      <Animated.View
-        style={{
-          position: 'absolute',
-          left: (width - raysDrawn) / 2,
-          top: focusY - raysDrawn / 2,
-          transform: [{ rotate: turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }, { scale: SOFT }],
-        }}
-      >
-        <Svg width={raysDrawn} height={raysDrawn} viewBox="0 0 100 100">
-          <Defs>
-            <RadialGradient id="ray" gradientUnits="userSpaceOnUse" cx={50} cy={50} r={50}>
-              <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.42} />
-              <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
-            </RadialGradient>
-          </Defs>
-          {RAYS.map((points) => <Polygon key={points} points={points} fill="url(#ray)" />)}
-        </Svg>
-      </Animated.View>
-      {still ? null : SPARKLES.map(([x, y, size, phase]) => {
-        const peak = 0.1 + phase;
-        const glow = twinkle.interpolate({ inputRange: [peak - 0.1, peak, peak + 0.1], outputRange: [0.15, 1, 0.15], extrapolate: 'clamp' });
-        return (
-          <Animated.View key={`${x}-${y}`} style={{ position: 'absolute', left: x * width - size / 2, top: y * height - size / 2, opacity: glow, transform: [{ scale: glow }] }}>
-            <Svg width={size} height={size} viewBox="0 0 100 100"><Path d={SPARKLE} fill="#FFF6CF" /></Svg>
-          </Animated.View>
-        );
-      })}
+      {BARS.map(([side, offset, top, length, color]) => (
+        <View
+          key={top}
+          style={{
+            position: 'absolute',
+            [side]: offset * s,
+            top: top * height,
+            width: length * s,
+            height: 14 * s,
+            borderRadius: 7 * s,
+            backgroundColor: color,
+            transform: [{ rotate: '-45deg' }],
+          }}
+        />
+      ))}
+      <Svg width={146 * s} height={116 * s} viewBox="0 0 146 116" style={styles.topLeft}>
+        <Defs>
+          <LinearGradient id="page-sun" gradientUnits="userSpaceOnUse" x1={0} y1={0} x2={110} y2={100}>
+            <Stop offset="0" stopColor="#FFE0A8" />
+            <Stop offset="1" stopColor="#FDDCC0" />
+          </LinearGradient>
+        </Defs>
+        <Circle cx={-20} cy={-60} r={175} fill="url(#page-sun)" />
+      </Svg>
+      <Svg width={48 * s} height={2 * radius} viewBox="0 0 48 142" style={{ position: 'absolute', right: 0, top: height * 0.24 - radius }}>
+        <Defs>
+          <LinearGradient id="page-sky" gradientUnits="userSpaceOnUse" x1={0} y1={0} x2={0} y2={142}>
+            <Stop offset="0" stopColor="#D5E8FE" />
+            <Stop offset="1" stopColor="#C4DFFD" />
+          </LinearGradient>
+        </Defs>
+        <Circle cx={71} cy={71} r={71} fill="url(#page-sky)" />
+      </Svg>
+      <Svg width={width} height={WAVE_HEIGHT * s + bottomInset} viewBox="0 0 390 58" preserveAspectRatio="none" style={styles.bottom}>
+        <Defs>
+          <LinearGradient id="page-wave-left" x1="0" y1="0" x2="1" y2="0">
+            <Stop offset="0" stopColor="#B3B2FB" />
+            <Stop offset="1" stopColor="#C6CDFD" />
+          </LinearGradient>
+          <LinearGradient id="page-wave-right" x1="0" y1="0" x2="1" y2="0">
+            <Stop offset="0" stopColor="#CFE3FE" />
+            <Stop offset="1" stopColor="#B7D6FC" />
+          </LinearGradient>
+        </Defs>
+        <Path d="M110 44 C170 32 230 18 290 26 L390 58 H110 Z" fill="#DCE9FD" />
+        <Path d="M0 4 C70 0 120 48 230 58 H0 Z" fill="url(#page-wave-left)" />
+        <Path d="M120 58 C230 58 270 2 390 4 V58 Z" fill="url(#page-wave-right)" />
+      </Svg>
     </View>
   );
 }
 
 export default memo(Backdrop);
 
-const styles = StyleSheet.create({ clip: { overflow: 'hidden' } });
+const styles = StyleSheet.create({
+  clip: { overflow: 'hidden' },
+  topLeft: { position: 'absolute', left: 0, top: 0 },
+  bottom: { position: 'absolute', left: 0, bottom: 0 },
+});

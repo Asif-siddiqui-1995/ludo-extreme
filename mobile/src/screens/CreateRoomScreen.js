@@ -6,7 +6,7 @@ import PrimaryButton from '../components/PrimaryButton';
 import DifficultyPicker from '../components/DifficultyPicker';
 import { cleanDifficulty } from '../game/engine';
 import { useSettings } from '../settings/SettingsContext';
-import { call, setSession } from '../socket/socketClient';
+import { WAKE_TIMEOUT_MS, call, setSession } from '../socket/socketClient';
 import { colors } from '../theme/colors';
 
 export default function CreateRoomScreen({ navigation }) {
@@ -23,7 +23,7 @@ export default function CreateRoomScreen({ navigation }) {
     setBusy(true);
     setError(null);
     updateSettings({ difficulty });
-    const response = await call('create_room', { name, capacity, bots: Math.min(bots, capacity - 1), difficulty });
+    const response = await call('create_room', { name, capacity, bots: Math.min(bots, capacity - 1), difficulty }, WAKE_TIMEOUT_MS);
     setBusy(false);
     if (!response.ok) {
       setError(response.message);
@@ -40,8 +40,8 @@ export default function CreateRoomScreen({ navigation }) {
       <ScrollView style={styles.scroll} contentContainerStyle={[styles.form, { gap: 14 * s, paddingBottom: 14 * s }]} showsVerticalScrollIndicator={false}>
         <Card highlighted style={styles.hostRow}>
           <Avatar size={52 * s} name={name} style={{ marginRight: 12 * s }} />
-          <View>
-            <Text style={[styles.hostLabel, { fontSize: 12 * s }]}>PLAYING AS</Text>
+          <View style={styles.hostText}>
+            <Text style={[styles.hostLabel, { fontSize: 12 * s }]}>Playing as</Text>
             <Text style={[styles.hostName, { fontSize: 18 * s }]} numberOfLines={1}>{name}</Text>
           </View>
         </Card>
@@ -78,8 +78,9 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   form: { flexGrow: 1, justifyContent: 'center' },
   hostRow: { flexDirection: 'row', alignItems: 'center' },
-  hostLabel: { color: colors.muted, fontWeight: '900', letterSpacing: 1.5 },
-  hostName: { color: colors.text, fontWeight: '900' },
+  hostText: { flex: 1 },
+  hostLabel: { color: colors.muted, fontWeight: '600' },
+  hostName: { color: colors.text, fontWeight: '800' },
   note: { color: colors.muted, fontWeight: '600', textAlign: 'center' },
   error: { color: colors.danger, fontWeight: '800', textAlign: 'center' },
 });

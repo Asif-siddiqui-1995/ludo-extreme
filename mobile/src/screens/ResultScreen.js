@@ -4,7 +4,7 @@ import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import Screen, { useScale } from '../components/Screen';
 import PrimaryButton from '../components/PrimaryButton';
 import Confetti from '../components/Confetti';
-import { colors, playerColors } from '../theme/colors';
+import { colors, onPlayerColor, pastels, playerColors } from '../theme/colors';
 
 function Trophy({ size }) {
   return (
@@ -44,10 +44,10 @@ export default function ResultScreen({ navigation, route }) {
     return () => loop.stop();
   }, [pop, float]);
 
-  const winnerTint = playerColors[winnerColor] || colors.gold;
+  const winnerTint = playerColors[winnerColor] || colors.accent;
 
   return (
-    <Screen focus={0.3}>
+    <Screen>
       <Confetti width={width} height={height} />
       <View style={styles.result}>
         <Animated.View
@@ -62,13 +62,13 @@ export default function ResultScreen({ navigation, route }) {
             <Trophy size={150 * s} />
           </View>
         </Animated.View>
-        <Text style={[styles.kicker, { fontSize: 14 * s, marginTop: 18 * s }]}>MATCH COMPLETE</Text>
+        <Text style={[styles.kicker, { fontSize: 14 * s, marginTop: 18 * s }]}>Match complete</Text>
         <View style={[styles.namePlate, { borderRadius: 18 * s, paddingHorizontal: 22 * s, paddingVertical: 10 * s, marginTop: 10 * s, backgroundColor: winnerTint }]}>
-          <Text style={[styles.winner, { fontSize: 30 * s }, winnerColor === 'yellow' && { color: '#3A2600', textShadowColor: 'transparent' }]} numberOfLines={2}>
-            {winnerName.toUpperCase()}
+          <Text style={[styles.winner, { fontSize: 30 * s, color: onPlayerColor(winnerTint) }]} numberOfLines={2}>
+            {winnerName}
           </Text>
         </View>
-        <Text style={[styles.wins, { fontSize: 40 * s, letterSpacing: 6 * s }]}>WINS!</Text>
+        <Text style={[styles.wins, { fontSize: 38 * s }]}>Wins!</Text>
       </View>
       <View style={{ gap: 12 * s }}>
         {replay ? <PrimaryButton title="Play Again" onPress={() => navigation.replace('Game', replay)} /> : null}
@@ -80,9 +80,9 @@ export default function ResultScreen({ navigation, route }) {
 
 const styles = StyleSheet.create({
   result: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  glow: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#0B226399', borderWidth: 4, borderBottomWidth: 8, borderColor: colors.rim, borderBottomColor: colors.rimShade },
-  kicker: { color: colors.gold, fontWeight: '900', letterSpacing: 3 },
-  namePlate: { borderWidth: 3, borderBottomWidth: 6, borderColor: colors.rim, borderBottomColor: colors.rimShade, maxWidth: '90%' },
-  winner: { color: '#FFFFFF', fontWeight: '900', textAlign: 'center', textShadowColor: '#0007', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 2 },
-  wins: { color: colors.gold, fontWeight: '900', marginTop: 8, textShadowColor: colors.shadowText, textShadowOffset: { width: 0, height: 4 }, textShadowRadius: 1 },
+  glow: { alignItems: 'center', justifyContent: 'center', backgroundColor: pastels.yellow[0], borderWidth: 1.5, borderColor: pastels.yellow[2] },
+  kicker: { color: colors.muted, fontWeight: '700' },
+  namePlate: { maxWidth: '90%' },
+  winner: { fontWeight: '900', textAlign: 'center' },
+  wins: { color: colors.text, fontWeight: '900', marginTop: 8 },
 });

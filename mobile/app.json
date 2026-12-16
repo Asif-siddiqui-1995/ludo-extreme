@@ -4,8 +4,8 @@
     "slug": "ludo-extreme",
     "version": "1.0.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#143A8E",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FAF8F7",
     "android": {
       "package": "com.ludoextreme.game",
       "versionCode": 1,

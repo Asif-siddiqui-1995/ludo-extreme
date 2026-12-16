@@ -5,7 +5,7 @@ import CodeTiles from '../components/CodeTiles';
 import Screen, { Card, useScale } from '../components/Screen';
 import PrimaryButton from '../components/PrimaryButton';
 import { call, getSocket, leaveRoom } from '../socket/socketClient';
-import { colorLabel, colors, playerColors } from '../theme/colors';
+import { colorLabel, colors, pastels, playerColors } from '../theme/colors';
 
 export default function LobbyScreen({ navigation, route }) {
   const s = useScale();
@@ -53,10 +53,10 @@ export default function LobbyScreen({ navigation, route }) {
         onPress={() => Share.share({ message: `Join my LUDO EXTREME room: ${room.code}` })}
       >
         <Card highlighted style={styles.codeCard}>
-          <Text style={[styles.codeLabel, { fontSize: 12 * s }]}>ROOM CODE</Text>
+          <Text style={[styles.codeLabel, { fontSize: 12 * s }]}>Room code</Text>
           <View style={{ marginVertical: 8 * s }}><CodeTiles code={room.code} size={40 * s} /></View>
           <View style={[styles.sharePill, { paddingHorizontal: 12 * s, paddingVertical: 4 * s, borderRadius: 12 * s }]}>
-            <Text style={[styles.shareText, { fontSize: 12 * s }]}>TAP TO SHARE</Text>
+            <Text style={[styles.shareText, { fontSize: 12 * s }]}>Tap to share</Text>
           </View>
         </Card>
       </Pressable>
@@ -83,15 +83,15 @@ export default function LobbyScreen({ navigation, route }) {
                 <Text style={[styles.removeText, { fontSize: 14 * s }]}>✕</Text>
               </Pressable>
             ) : (
-              <View style={[styles.badge, { paddingHorizontal: 10 * s, paddingVertical: 4 * s, borderRadius: 10 * s }, player.ready ? styles.badgeReady : styles.badgeWaiting]}>
-                <Text style={[styles.badgeText, { fontSize: 11 * s }]}>{player.ready ? 'READY' : 'WAITING'}</Text>
+              <View style={[{ paddingHorizontal: 10 * s, paddingVertical: 4 * s, borderRadius: 10 * s }, player.ready ? styles.badgeReady : styles.badgeWaiting]}>
+                <Text style={[styles.badgeText, player.ready && styles.badgeTextReady, { fontSize: 11 * s }]}>{player.ready ? 'Ready' : 'Waiting'}</Text>
               </View>
             )}
           </View>
         ))}
         {Array.from({ length: openSlots }, (_, index) => (
           <View key={`open-${index}`} style={[styles.slot, styles.openSlot, { height: slotHeight, borderRadius: 18 * s, paddingHorizontal: 12 * s }]}>
-            <View style={[styles.openAvatar, { width: avatar, height: avatar, borderRadius: 12 * s, marginRight: 12 * s }]}>
+            <View style={[styles.openAvatar, { width: avatar, height: avatar, borderRadius: avatar / 2, marginRight: 12 * s }]}>
               <Text style={[styles.openPlus, { fontSize: 22 * s }]}>+</Text>
             </View>
             <Text style={[styles.openText, { fontSize: 15 * s }]}>Open slot</Text>
@@ -122,25 +122,25 @@ export default function LobbyScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  codeCard: { alignItems: 'center', paddingVertical: 12 },
-  codeLabel: { color: colors.gold, fontWeight: '900', letterSpacing: 1.5 },
-  sharePill: { backgroundColor: colors.gold },
-  shareText: { color: '#3A2600', fontWeight: '900', letterSpacing: 1 },
+  codeCard: { alignItems: 'center' },
+  codeLabel: { color: colors.muted, fontWeight: '700' },
+  sharePill: { backgroundColor: colors.accent },
+  shareText: { color: '#FFFFFF', fontWeight: '800' },
   slots: { flex: 1, justifyContent: 'center' },
-  slot: { backgroundColor: colors.panel, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.rim, borderBottomColor: colors.rimShade, flexDirection: 'row', alignItems: 'center' },
-  slotMine: { backgroundColor: '#2A1C6BF0', borderColor: colors.gold },
-  openSlot: { borderStyle: 'dashed', borderBottomWidth: 2, borderColor: '#FFE08A88', borderBottomColor: '#FFE08A88', backgroundColor: '#0B226399' },
-  openAvatar: { alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderStyle: 'dashed', borderColor: '#FFE08A88' },
-  openPlus: { color: colors.gold, fontWeight: '900' },
-  openText: { color: colors.muted, fontWeight: '800', flex: 1 },
+  slot: { backgroundColor: colors.surface, borderWidth: 1.5, borderBottomWidth: 4, borderColor: colors.border, borderBottomColor: colors.edge, flexDirection: 'row', alignItems: 'center' },
+  slotMine: { backgroundColor: colors.accentSoft, borderColor: '#D5C2FD', borderBottomColor: '#C5AEF8' },
+  openSlot: { borderStyle: 'dashed', borderBottomWidth: 1.5, borderColor: '#B4B2C2', borderBottomColor: '#B4B2C2', backgroundColor: '#FFFFFF99' },
+  openAvatar: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.well },
+  openPlus: { color: colors.muted, fontWeight: '800' },
+  openText: { color: colors.muted, fontWeight: '700', flex: 1 },
   nameBox: { flex: 1 },
-  name: { color: colors.text, fontWeight: '900' },
-  meta: { color: colors.muted, fontWeight: '700', marginTop: 2 },
-  badge: { borderWidth: 1.5 },
-  badgeReady: { backgroundColor: '#22B14C', borderColor: '#7CFF6B' },
-  badgeWaiting: { backgroundColor: colors.surfaceLight, borderColor: colors.border },
-  badgeText: { color: '#FFFFFF', fontWeight: '900', letterSpacing: 1 },
-  remove: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#E8202A', borderWidth: 2, borderColor: '#FFFFFF66' },
-  removeText: { color: '#FFFFFF', fontWeight: '900' },
+  name: { color: colors.text, fontWeight: '800' },
+  meta: { color: colors.muted, fontWeight: '600', marginTop: 2 },
+  badgeReady: { backgroundColor: pastels.green[1] },
+  badgeWaiting: { backgroundColor: colors.well },
+  badgeText: { color: colors.muted, fontWeight: '800' },
+  badgeTextReady: { color: pastels.green[3] },
+  remove: { alignItems: 'center', justifyContent: 'center', backgroundColor: pastels.red[1] },
+  removeText: { color: pastels.red[3], fontWeight: '900' },
   error: { color: colors.danger, fontWeight: '800', textAlign: 'center' },
 });

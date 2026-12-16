@@ -1,10 +1,9 @@
 import React from 'react';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Backdrop from './Backdrop';
 import IconButton from './IconButton';
 import PrimaryButton from './PrimaryButton';
-import RibbonTitle from './RibbonTitle';
 import { BackIcon } from './HomeIcons';
 import { colors } from '../theme/colors';
 import { screenScale } from '../theme/scale';
@@ -14,16 +13,16 @@ export function useScale() {
   return screenScale(width, height);
 }
 
-// Every menu screen: the spotlit stage, optional header with a back button
-// and the title on a ribbon, and scale-aware padding. `focus` is where the
-// light rays meet, as a share of the height.
-export default function Screen({ children, style, title, subtitle, onBack, focus = 0.3 }) {
+// Every menu screen: the pale page, an optional header with a back button and
+// title, and scale-aware padding.
+export default function Screen({ children, style, title, subtitle, onBack }) {
   const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const s = screenScale(width, height);
   const hasHeader = Boolean(title || onBack);
   return (
     <View style={styles.root}>
-      <Backdrop width={width} height={height + 80} focusY={height * focus} />
+      <Backdrop width={width} height={height} s={s} bottomInset={insets.bottom} />
       <SafeAreaView style={styles.safe}>
         {hasHeader ? (
           <View style={[styles.header, { paddingHorizontal: 14 * s, paddingTop: 8 * s }]}>
@@ -31,8 +30,8 @@ export default function Screen({ children, style, title, subtitle, onBack, focus
               ? <IconButton label="Back" onPress={onBack} size={44 * s} icon={<BackIcon size={24 * s} />} />
               : <View style={{ width: 44 * s }} />}
             <View style={styles.headerText}>
-              {title ? <RibbonTitle title={title} s={s} /> : null}
-              {subtitle ? <Text style={[styles.subtitle, { fontSize: 13 * s, marginTop: 4 * s }]} numberOfLines={1}>{subtitle}</Text> : null}
+              {title ? <Text accessibilityRole="header" allowFontScaling={false} style={[styles.title, { fontSize: 22 * s }]} numberOfLines={1} adjustsFontSizeToFit>{title}</Text> : null}
+              {subtitle ? <Text style={[styles.subtitle, { fontSize: 13 * s, marginTop: 2 * s }]} numberOfLines={1}>{subtitle}</Text> : null}
             </View>
             <View style={{ width: 44 * s }} />
           </View>
@@ -45,7 +44,7 @@ export default function Screen({ children, style, title, subtitle, onBack, focus
   );
 }
 
-// Navy panel in a gold frame; `highlighted` makes the frame stronger.
+// White panel; `highlighted` makes it pale purple.
 export function Card({ children, style, highlighted = false }) {
   const s = useScale();
   return (
@@ -55,7 +54,7 @@ export function Card({ children, style, highlighted = false }) {
   );
 }
 
-// Gold heading with a line on each side.
+// Heading with a line on each side.
 export function SectionLabel({ children, style }) {
   const s = useScale();
   return (
@@ -67,7 +66,7 @@ export function SectionLabel({ children, style }) {
   );
 }
 
-// A row of compact option buttons; the chosen one is gold.
+// A row of compact option buttons; the chosen one is purple.
 export function ChoiceRow({ options, value, onChange, format = String }) {
   const s = useScale();
   return (
@@ -77,7 +76,7 @@ export function ChoiceRow({ options, value, onChange, format = String }) {
           key={String(option)}
           compact
           title={format(option)}
-          tone={value === option ? 'gold' : 'surface'}
+          tone={value === option ? 'selected' : 'surface'}
           selected={value === option}
           style={styles.choice}
           onPress={() => onChange(option)}
@@ -88,17 +87,18 @@ export function ChoiceRow({ options, value, onChange, format = String }) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0A1C57' },
+  root: { flex: 1, backgroundColor: colors.background },
   safe: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   headerText: { flex: 1, alignItems: 'center' },
-  subtitle: { color: '#FFFFFF', fontWeight: '800', textShadowColor: colors.ink, textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
+  title: { color: colors.text, fontWeight: '900' },
+  subtitle: { color: colors.muted, fontWeight: '600' },
   container: { flex: 1 },
-  card: { backgroundColor: colors.panel, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.rim, borderBottomColor: colors.rimShade },
-  cardHighlighted: { borderColor: colors.gold, borderWidth: 3, borderBottomWidth: 6, borderBottomColor: colors.rimShade },
+  card: { backgroundColor: colors.surface, borderWidth: 1.5, borderBottomWidth: 4, borderColor: colors.border, borderBottomColor: colors.edge },
+  cardHighlighted: { backgroundColor: colors.accentSoft, borderColor: '#D5C2FD', borderBottomColor: '#C5AEF8' },
   sectionRow: { flexDirection: 'row', alignItems: 'center' },
-  sectionLine: { flex: 1, height: 2, borderRadius: 1, backgroundColor: '#FFE08A55' },
-  section: { color: colors.gold, fontWeight: '900', letterSpacing: 1.2, textTransform: 'uppercase' },
+  sectionLine: { flex: 1, height: 1.5, borderRadius: 1, backgroundColor: colors.border },
+  section: { color: colors.text, fontWeight: '800' },
   choiceRow: { flexDirection: 'row' },
   choice: { flex: 1 },
 });

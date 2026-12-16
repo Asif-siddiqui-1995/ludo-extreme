@@ -2,7 +2,6 @@ import React from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { MusicIcon, SpeakerIcon, VibrateIcon } from './HomeIcons';
 import PrimaryButton from './PrimaryButton';
-import RibbonTitle from './RibbonTitle';
 import ToggleRow from './ToggleRow';
 import { useSettings } from '../settings/SettingsContext';
 import { colors } from '../theme/colors';
@@ -14,7 +13,7 @@ export default function GameSettingsModal({ visible, onClose, difficulty, scale:
     <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close settings">
         <Pressable style={[styles.card, { borderRadius: 22 * s, padding: 18 * s, width: Math.min(340 * s, 420) }]} onPress={() => {}}>
-          <View style={[styles.title, { marginTop: -42 * s, marginBottom: 12 * s }]}><RibbonTitle title="Settings" s={s} /></View>
+          <Text accessibilityRole="header" allowFontScaling={false} style={[styles.title, { fontSize: 22 * s, marginBottom: 12 * s }]}>Settings</Text>
           {difficulty ? (
             <View style={[styles.level, { borderRadius: 12 * s, paddingVertical: 6 * s, marginBottom: 8 * s }]}>
               <Text style={[styles.levelText, { fontSize: 13 * s }]}>
@@ -33,9 +32,9 @@ export default function GameSettingsModal({ visible, onClose, difficulty, scale:
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: '#050D26B3', alignItems: 'center', justifyContent: 'center' },
-  card: { backgroundColor: '#0B2263', borderWidth: 3, borderBottomWidth: 6, borderColor: colors.rim, borderBottomColor: colors.rimShade },
-  title: { alignItems: 'center' },
-  level: { backgroundColor: colors.ink, alignItems: 'center' },
-  levelText: { color: colors.gold, fontWeight: '900', letterSpacing: 0.5 },
+  backdrop: { flex: 1, backgroundColor: '#1C254099', alignItems: 'center', justifyContent: 'center' },
+  card: { backgroundColor: colors.background },
+  title: { color: colors.text, fontWeight: '900', textAlign: 'center' },
+  level: { backgroundColor: colors.accentSoft, alignItems: 'center' },
+  levelText: { color: colors.accent, fontWeight: '800' },
 });

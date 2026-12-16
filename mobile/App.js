@@ -9,7 +9,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <SettingsProvider>
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
         <MusicController />
         <AppNavigator />
       </SettingsProvider>

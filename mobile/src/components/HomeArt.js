@@ -2,7 +2,7 @@ import React from 'react';
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import Pin, { pinGradients } from './Pin';
 
-// Full-color pictures for the home screen cards, on a 100 x 80 grid.
+// Full-color pictures for the menu cards and bots, on a 100 x 80 grid.
 function Art({ height, children }) {
   return <Svg width={height * 1.25} height={height} viewBox="0 0 100 80">{children}</Svg>;
 }
@@ -61,50 +61,6 @@ export function RobotArt({ height }) {
       <Circle cx={41} cy={36} r={4.6} fill="#57F0FF" />
       <Circle cx={59} cy={36} r={4.6} fill="#57F0FF" />
       <Path d="M42 45 Q50 51 58 45" stroke="#57F0FF" strokeWidth={2.8} strokeLinecap="round" fill="none" />
-    </Art>
-  );
-}
-
-// A phone being shared by two players.
-export function PassArt({ height }) {
-  return (
-    <Art height={height}>
-      <Defs>{pinGradients()}</Defs>
-      <Ground rx={40} />
-      <G transform="rotate(-8 50 42)">
-        <Rect x={32} y={9} width={36} height={62} rx={6} fill="#1B2436" stroke="#070C18" strokeWidth={2} />
-        <Rect x={35.5} y={15} width={29} height={50} rx={2} fill="#FFFFFF" />
-        {[['#F3232C', 37, 27], ['#00A650', 51.5, 27], ['#1683B2', 37, 41.5], ['#FFDC00', 51.5, 41.5]].map(([fill, x, y]) => (
-          <Rect key={fill} x={x} y={y} width={11.5} height={11.5} rx={1.5} fill={fill} />
-        ))}
-      </G>
-      <Pin x={20} y={72} r={14} color="blue" />
-      <Pin x={80} y={72} r={14} color="red" />
-    </Art>
-  );
-}
-
-export function BookArt({ height }) {
-  return (
-    <Art height={height}>
-      <Defs>
-        <LinearGradient id="book-page" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#FFFDF2" />
-          <Stop offset="1" stopColor="#E9DDBB" />
-        </LinearGradient>
-      </Defs>
-      <Ground rx={40} />
-      <Path d="M8 22 Q30 12 50 22 Q70 12 92 22 V72 Q70 64 50 73 Q30 64 8 72 Z" fill="#B3121B" stroke="#4A070B" strokeWidth={2.5} strokeLinejoin="round" />
-      <Path
-        d="M13 19 Q32 10 50 20 V68 Q32 59 13 67 Z M87 19 Q68 10 50 20 V68 Q68 59 87 67 Z"
-        fill="url(#book-page)"
-        stroke="#8A7A50"
-        strokeWidth={1.5}
-        strokeLinejoin="round"
-      />
-      <Path d="M20 29 Q32 24 43 29 M20 38 Q32 33 43 38 M20 47 Q32 42 43 47 M20 56 Q32 51 43 56" stroke="#B9AA80" strokeWidth={2.6} strokeLinecap="round" fill="none" />
-      <Path d="M60.5 33 C60.5 23 77 23 77 33 C77 40 68.5 40 68.5 46" stroke="#7C3AED" strokeWidth={5.5} strokeLinecap="round" fill="none" />
-      <Circle cx={68.5} cy={55.5} r={3.4} fill="#7C3AED" />
     </Art>
   );
 }

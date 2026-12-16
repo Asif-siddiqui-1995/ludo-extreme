@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import * as rules from '../src/game/rules.js';
 import {
   BASE,
   HOME_PROGRESS,
@@ -310,4 +311,17 @@ test('tokens on the last stretch before their home lane are protected from lined
   // ...but an ordinary roll that happens to land on it still captures.
   const moved = moveToken(rollDice(game, Math.random, 4).state, 0);
   assert.equal(moved.state.players[1].tokens[0].progress, BASE);
+});
+
+test('removing a player keeps the turn with whoever should play next', () => {
+  const start = { ...rules.createGame(rules.COLORS.map((color) => ({ id: color, color }))), currentPlayerIndex: 1 };
+  const turnAfter = (id, index = 1) => {
+    const { state } = rules.removePlayer({ ...start, currentPlayerIndex: index }, id);
+    return rules.currentPlayer(state).id;
+  };
+  assert.equal(turnAfter('red'), 'green', 'someone earlier in the order left');
+  assert.equal(turnAfter('blue'), 'green', 'someone later in the order left');
+  assert.equal(turnAfter('green'), 'yellow', 'the current player left');
+  assert.equal(turnAfter('red', 0), 'green', 'the first player left on their turn');
+  assert.equal(turnAfter('blue', 3), 'red', 'the last player left on their turn');
 });

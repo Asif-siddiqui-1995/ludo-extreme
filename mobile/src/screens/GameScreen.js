@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from '@react-navigation/native';
 import Backdrop from '../components/Backdrop';
 import IconButton from '../components/IconButton';
@@ -32,7 +32,7 @@ function useGameFeedback() {
 }
 
 function GameView({ navigation, route, controller, onPause, onResume, perspective, myIds, settingsOpen, setSettingsOpen }) {
-  const { game, lastRoll, canAct, paused, roll, move, error } = controller;
+  const { game, lastRoll, canAct, paused, roll, move, error, info } = controller;
   const sound = useSound();
   // After the screen has opened, so loading doesn't disturb the transition.
   useEffect(() => {
@@ -45,6 +45,7 @@ function GameView({ navigation, route, controller, onPause, onResume, perspectiv
   const onRoll = useCallback(() => actions.current.roll(), []);
   const onMove = useCallback((tokenIndex) => actions.current.move(tokenIndex), []);
   const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const scale = screenScale(width, height);
   // Measure the real space left for the play area, then fit the board and the
   // two panel rows into it, so the layout is identical on every screen size.
@@ -123,12 +124,12 @@ function GameView({ navigation, route, controller, onPause, onResume, perspectiv
     );
   };
 
-  // Only problems and an online pause are worth a message.
-  const notice = error || (paused ? 'Game paused' : null);
+  // Only problems, players coming and going, and an online pause are worth a message.
+  const notice = error || info || (paused ? 'Game paused' : null);
 
   return (
     <View style={styles.root}>
-      <Backdrop still width={width} height={height + 80} focusY={height * 0.48} />
+      <Backdrop width={width} height={height} s={scale} bottomInset={insets.bottom} />
       <SafeAreaView style={styles.safe}>
         <View style={styles.topBar}>
           <IconButton label="Pause" disabled={Boolean(winner)} onPress={onPause} size={42} icon={<PauseIcon size={20} />} />
@@ -181,7 +182,7 @@ function GameView({ navigation, route, controller, onPause, onResume, perspectiv
 
         {onResume && paused ? (
           <Pressable style={styles.resume} onPress={onResume}>
-            <Text style={styles.resumeText}>RESUME</Text>
+            <Text style={styles.resumeText}>Resume</Text>
           </Pressable>
         ) : null}
       </SafeAreaView>
@@ -249,17 +250,17 @@ export default function GameScreen(props) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0A1C57' },
+  root: { flex: 1, backgroundColor: colors.background },
   safe: { flex: 1, paddingHorizontal: 8 },
   topBar: { height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  turnPlate: { flexShrink: 1, minWidth: 170, marginHorizontal: 10, paddingHorizontal: 16, paddingVertical: 6, borderRadius: 14, borderWidth: 3, backgroundColor: colors.panel },
-  turnText: { color: '#FFFFFF', fontWeight: '900', fontSize: 17, textAlign: 'center', textShadowColor: '#0008', textShadowRadius: 4 },
+  turnPlate: { flexShrink: 1, minWidth: 170, marginHorizontal: 10, paddingHorizontal: 16, paddingVertical: 6, borderRadius: 20, borderWidth: 3, backgroundColor: colors.surface },
+  turnText: { color: colors.text, fontWeight: '800', fontSize: 16, textAlign: 'center' },
   playArea: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   panelRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  boardShadow: { backgroundColor: colors.gold, elevation: 10, shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
+  boardShadow: { backgroundColor: '#FFC94D', elevation: 6, shadowColor: colors.text, shadowOpacity: 0.2, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
   toast: { alignItems: 'center', paddingVertical: 8 },
-  toastText: { color: '#FFFFFF', fontWeight: '900', fontSize: 15, textAlign: 'center', textShadowColor: '#0008', textShadowRadius: 3 },
-  toastError: { color: '#FFB4B4' },
-  resume: { alignSelf: 'center', backgroundColor: '#FFC928', paddingHorizontal: 28, paddingVertical: 12, borderRadius: 24, marginBottom: 8 },
-  resumeText: { color: '#0E2A6B', fontWeight: '900', letterSpacing: 1 },
+  toastText: { color: colors.text, fontWeight: '800', fontSize: 15, textAlign: 'center' },
+  toastError: { color: colors.danger },
+  resume: { alignSelf: 'center', backgroundColor: '#128A3D', paddingHorizontal: 28, paddingVertical: 12, borderRadius: 24, marginBottom: 8 },
+  resumeText: { color: '#FFFFFF', fontWeight: '800', fontSize: 16 },
 });

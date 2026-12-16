@@ -4,7 +4,7 @@ import Screen, { Card, useScale } from '../components/Screen';
 import { PauseIcon } from '../components/HomeIcons';
 import PrimaryButton from '../components/PrimaryButton';
 import { call } from '../socket/socketClient';
-import { colors } from '../theme/colors';
+import { colors, pastels } from '../theme/colors';
 
 export default function PauseScreen({ navigation, route }) {
   const s = useScale();
@@ -15,10 +15,10 @@ export default function PauseScreen({ navigation, route }) {
   };
   const badge = 84 * s;
   return (
-    <Screen focus={0.4}>
+    <Screen>
       <View style={styles.center}>
         <Card style={[styles.card, { paddingTop: badge / 2 + 14 * s, marginTop: badge / 2 }]}>
-          <View style={[styles.badge, { width: badge, height: badge, borderRadius: badge * 0.3, top: -badge / 2, left: '50%', marginLeft: -badge / 2 }]}>
+          <View style={[styles.badge, { width: badge, height: badge, borderRadius: badge / 2, top: -badge / 2, left: '50%', marginLeft: -badge / 2 }]}>
             <PauseIcon size={badge * 0.5} />
           </View>
           <Text style={[styles.title, { fontSize: 30 * s }]}>Paused</Text>
@@ -37,7 +37,7 @@ export default function PauseScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: 'center' },
   card: { alignItems: 'center' },
-  badge: { position: 'absolute', backgroundColor: '#1769E0', borderWidth: 4, borderBottomWidth: 7, borderColor: colors.rim, borderBottomColor: colors.rimShade, alignItems: 'center', justifyContent: 'center' },
-  title: { color: colors.text, fontWeight: '900', textShadowColor: colors.shadowText, textShadowOffset: { width: 0, height: 3 }, textShadowRadius: 1 },
-  note: { color: colors.muted, fontWeight: '700', textAlign: 'center', marginTop: 6 },
+  badge: { position: 'absolute', backgroundColor: pastels.blue[0], borderWidth: 1.5, borderColor: pastels.blue[2], alignItems: 'center', justifyContent: 'center' },
+  title: { color: colors.text, fontWeight: '900' },
+  note: { color: colors.muted, fontWeight: '600', textAlign: 'center', marginTop: 6 },
 });

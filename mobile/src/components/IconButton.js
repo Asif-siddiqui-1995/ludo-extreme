@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { colors } from '../theme/colors';
 
-// Small square gold-rimmed button. With `checked` it acts as an on/off switch.
+// Small round button. With `checked` it acts as an on/off switch.
 export default function IconButton({ label, icon, onPress, size, checked, disabled = false }) {
   const toggle = checked !== undefined;
   return (
@@ -15,8 +15,7 @@ export default function IconButton({ label, icon, onPress, size, checked, disabl
       hitSlop={6}
       style={({ pressed }) => [
         styles.button,
-        { width: size, height: size, borderRadius: size * 0.32 },
-        checked === false && styles.off,
+        { width: size, height: size, borderRadius: size / 2 },
         pressed && { transform: [{ scale: 0.9 }] },
       ]}
     >
@@ -26,6 +25,5 @@ export default function IconButton({ label, icon, onPress, size, checked, disabl
 }
 
 const styles = StyleSheet.create({
-  button: { backgroundColor: '#1769E0', borderWidth: 2, borderBottomWidth: 4, borderColor: colors.rim, borderBottomColor: colors.rimShade, alignItems: 'center', justifyContent: 'center' },
-  off: { backgroundColor: '#3A4A73' },
+  button: { backgroundColor: colors.well, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
 });

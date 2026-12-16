@@ -306,11 +306,28 @@ function advanceTurn(state, events) {
   events.push({ type: 'turn_changed', playerId: player.id, color: player.color, turn: state.turn });
 }
 
-// Used when a player leaves a running game: they skip their turns.
-export function skipTurn(state) {
+// Takes a player who left out of a running game, tokens and all. The last
+// player still in the game wins.
+export function removePlayer(state, playerId) {
   if (state.phase === 'finished') return fail(state, 'Game is over');
+  const index = state.players.findIndex((player) => player.id === playerId);
+  if (index < 0) return fail(state, 'Player not found');
   const next = clone(state);
   const events = [];
-  advanceTurn(next, events);
+  next.players.splice(index, 1);
+  if (next.players.length === 1) {
+    const [winner] = next.players;
+    next.currentPlayerIndex = 0;
+    next.phase = 'finished';
+    next.winnerId = winner.id;
+    next.dice = null;
+    next.validMoves = [];
+    events.push({ type: 'player_won', playerId: winner.id, color: winner.color, name: winner.name });
+    events.push({ type: 'game_completed', winnerId: winner.id, color: winner.color, name: winner.name });
+  } else if (index <= next.currentPlayerIndex) {
+    const wasTheirTurn = index === next.currentPlayerIndex;
+    next.currentPlayerIndex = (next.currentPlayerIndex - 1 + next.players.length) % next.players.length;
+    if (wasTheirTurn) advanceTurn(next, events);
+  }
   return { ok: true, state: next, events };
 }

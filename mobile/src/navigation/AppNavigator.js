@@ -13,6 +13,7 @@ import PauseScreen from '../screens/PauseScreen';
 import RulesScreen from '../screens/RulesScreen';
 import ResultScreen from '../screens/ResultScreen';
 import SettingsScreen from '../screens/SettingsScreen';
+import { colors } from '../theme/colors';
 
 const Stack = createNativeStackNavigator();
 
@@ -23,7 +24,7 @@ export default function AppNavigator() {
         initialRouteName="Splash"
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: '#143A8E' },
+          contentStyle: { backgroundColor: colors.background },
           animation: 'fade',
         }}
       >

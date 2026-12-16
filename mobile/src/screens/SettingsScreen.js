@@ -55,6 +55,6 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   body: { flexGrow: 1, justifyContent: 'center' },
   nameRow: { flexDirection: 'row', alignItems: 'center' },
-  input: { flex: 1, backgroundColor: colors.ink, color: colors.text, borderWidth: 2, borderColor: colors.rim, fontWeight: '800' },
-  server: { color: colors.muted, textAlign: 'center', fontWeight: '700' },
+  input: { flex: 1, backgroundColor: colors.well, color: colors.text, borderWidth: 1.5, borderColor: colors.border, fontWeight: '700' },
+  server: { color: colors.muted, textAlign: 'center', fontWeight: '600' },
 });

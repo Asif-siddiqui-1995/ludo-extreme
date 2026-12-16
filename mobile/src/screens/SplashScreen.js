@@ -1,8 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 import Screen, { useScale } from '../components/Screen';
-import HomeEmblem from '../components/HomeEmblem';
-import LogoTitle from '../components/LogoTitle';
+import HomeBoard from '../components/home/HomeBoard';
+import HomeLogo from '../components/home/HomeLogo';
 import { playerColors } from '../theme/colors';
 
 const DOT_COLORS = ['red', 'green', 'yellow', 'blue'];
@@ -29,11 +29,11 @@ export default function SplashScreen({ navigation }) {
   const scale = pop.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] });
 
   return (
-    <Screen style={styles.center} focus={0.45}>
+    <Screen style={styles.center}>
       <Animated.View style={[styles.center, { opacity: pop, transform: [{ scale }] }]}>
-        <HomeEmblem size={290 * s} />
-        <View style={{ height: 12 * s }} />
-        <LogoTitle s={s} />
+        <HomeLogo width={236 * s} />
+        <View style={{ height: 14 * s }} />
+        <HomeBoard size={356 * s} />
       </Animated.View>
       <View style={[styles.dots, { bottom: 70 * s, gap: 12 * s }]}>
         {DOT_COLORS.map((color, index) => (
@@ -44,8 +44,6 @@ export default function SplashScreen({ navigation }) {
               height: 14 * s,
               borderRadius: 7 * s,
               backgroundColor: playerColors[color],
-              borderWidth: 2,
-              borderColor: '#FFFFFF',
               transform: [{ translateY: dots[index].interpolate({ inputRange: [0, 1], outputRange: [0, -12 * s] }) }],
             }}
           />

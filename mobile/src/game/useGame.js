@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { chooseBotMove } from './bot';
 import { createGame, moveToken, rollDice } from './engine';
-import { call, getSocket, leaveRoom } from '../socket/socketClient';
+import { call, getSocket, leaveRoom, onSeatLost } from '../socket/socketClient';
 
 const BOT_DELAY_MS = 900;
+const LEFT_NOTICE_MS = 4000;
 const CAPTURE_EXTRA_MS = 1500; // let the capture animation play before the bot acts again
 
 // The last roll stays visible on the roller's panel even after the turn passes.
@@ -59,6 +60,8 @@ export function useOnlineGame({ playerId, initialGame, initialRoom }, { onEvents
   const [lastRoll, setLastRoll] = useState(null);
   const [error, setError] = useState(null);
   const [connected, setConnected] = useState(true);
+  const [seatLost, setSeatLost] = useState(false);
+  const [leaver, setLeaver] = useState(null); // name of whoever left a moment ago
   const onEventsRef = useRef(onEvents);
   onEventsRef.current = onEvents;
 
@@ -75,6 +78,14 @@ export function useOnlineGame({ playerId, initialGame, initialRoom }, { onEvents
     const onRoom = (nextRoom) => setRoom(nextRoom);
     const onConnect = () => setConnected(true);
     const onDisconnect = () => setConnected(false);
+    let leaverTimer;
+    const onLeft = ({ name }) => {
+      setLeaver(name);
+      clearTimeout(leaverTimer);
+      leaverTimer = setTimeout(() => setLeaver(null), LEFT_NOTICE_MS);
+    };
+    onSeatLost(() => setSeatLost(true));
+    socket.on('player_left', onLeft);
     socket.on('game_state', onState);
     socket.on('room_updated', onRoom);
     socket.on('connect', onConnect);
@@ -83,6 +94,9 @@ export function useOnlineGame({ playerId, initialGame, initialRoom }, { onEvents
       if (response.ok) onState(response.data);
     });
     return () => {
+      clearTimeout(leaverTimer);
+      onSeatLost(null);
+      socket.off('player_left', onLeft);
       socket.off('game_state', onState);
       socket.off('room_updated', onRoom);
       socket.off('connect', onConnect);
@@ -90,7 +104,7 @@ export function useOnlineGame({ playerId, initialGame, initialRoom }, { onEvents
     };
   }, []);
 
-  // Leaving the game screen leaves the room (a bot takes over the seat).
+  // Leaving the game screen leaves the room and the match.
   useEffect(() => () => leaveRoom(), []);
 
   const send = useCallback(async (event, payload) => {
@@ -99,17 +113,23 @@ export function useOnlineGame({ playerId, initialGame, initialRoom }, { onEvents
   }, []);
 
   const current = game.players[game.currentPlayerIndex];
+  const dropped = room?.players.find((player) => !player.isBot && !player.connected && player.id !== playerId);
+  let info = null;
+  if (!connected) info = 'Connection lost. Reconnecting…';
+  else if (leaver) info = `${leaver} left the match`;
+  else if (dropped && game.phase !== 'finished') info = `${dropped.name} lost connection. Waiting for them…`;
   return {
     game,
     room,
+    info,
     lastRoll,
     connected,
-    canAct: connected && current.id === playerId && game.phase !== 'finished' && !room?.paused,
+    canAct: connected && !seatLost && current.id === playerId && game.phase !== 'finished' && !room?.paused,
     paused: Boolean(room?.paused),
     roll: () => send('roll_dice'),
     move: (tokenIndex) => send('move_token', { tokenIndex }),
     pause: () => send('pause_game'),
     resume: () => send('resume_game'),
-    error,
+    error: seatLost ? 'You were away too long and left the match' : error,
   };
 }

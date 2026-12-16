@@ -1,11 +1,12 @@
 import crypto from 'node:crypto';
-import { chooseBotMove, cleanDifficulty, createGame, moveToken, rollDice } from '../game/rules.js';
+import { chooseBotMove, cleanDifficulty, createGame, moveToken, removePlayer, rollDice } from '../game/rules.js';
 
 const roomCodeAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const SEAT_ORDER = ['red', 'yellow', 'green', 'blue']; // two players sit opposite each other
 const BOT_DELAY_MS = 900;
 const CAPTURE_EXTRA_MS = 1500; // clients animate captured tokens running back to base
 const FINISHED_ROOM_TTL_MS = 10 * 60 * 1000;
+const SEAT_HOLD_MS = 30 * 1000; // how long a dropped player can take to come back
 const EVENTS_PER_SECOND = 20;
 const BROADCAST_EVENTS = new Set([
   'turn_changed', 'dice_rolled', 'valid_moves', 'token_moved', 'token_captured', 'token_home',
@@ -44,7 +45,7 @@ function publicRoom(room) {
   };
 }
 
-export function registerSocketHandlers(io) {
+export function registerSocketHandlers(io, { seatHoldMs = SEAT_HOLD_MS } = {}) {
   const rooms = new Map();
 
   const freeColor = (room) => SEAT_ORDER.find((color) => !room.players.some((player) => player.color === color));
@@ -73,9 +74,17 @@ export function registerSocketHandlers(io) {
     io.to(room.code).emit('game_state', { room: publicRoom(room), game: room.game, events });
   }
 
+  const hasHumanOnline = (room) => room.players.some((player) => !player.isBot && player.connected);
+
+  function deleteRoomLater(room) {
+    clearTimeout(room.cleanupTimer);
+    room.cleanupTimer = setTimeout(() => deleteRoom(room), FINISHED_ROOM_TTL_MS).unref();
+  }
+
   function deleteRoom(room) {
     clearTimeout(room.botTimer);
     clearTimeout(room.cleanupTimer);
+    room.players.forEach((player) => clearTimeout(player.holdTimer));
     rooms.delete(room.code);
   }
 
@@ -87,22 +96,19 @@ export function registerSocketHandlers(io) {
     }
     if (room.game.phase === 'finished') {
       room.status = 'finished';
-      clearTimeout(room.cleanupTimer);
-      room.cleanupTimer = setTimeout(() => deleteRoom(room), FINISHED_ROOM_TTL_MS).unref();
+      room.paused = false;
+      deleteRoomLater(room);
     }
     sendState(room, result.events);
     scheduleAutomation(room);
   }
 
-  // Bots, and humans who have disconnected or left, are played automatically
-  // so a match never stalls.
+  // Plays the turns of the bots the host added. Nobody plays for a human.
   function scheduleAutomation(room) {
     clearTimeout(room.botTimer);
     if (room.status !== 'playing' || room.paused || !room.game) return;
     const current = room.game.players[room.game.currentPlayerIndex];
-    const seat = room.players.find((player) => player.id === current.id);
-    if (seat && !seat.isBot && seat.connected) return;
-    if (!room.players.some((player) => !player.isBot && player.connected)) return; // nobody watching
+    if (!current.isBot || !hasHumanOnline(room)) return;
     room.botTimer = setTimeout(() => {
       if (room.status !== 'playing' || room.paused) return;
       const result = room.game.phase === 'rolling'
@@ -112,31 +118,45 @@ export function registerSocketHandlers(io) {
     }, BOT_DELAY_MS + (room.lastHadReset ? CAPTURE_EXTRA_MS : 0));
   }
 
-  function removeFromRoom(socket, room, player) {
-    socket.leave(room.code);
-    socket.data.code = null;
-    socket.data.playerId = null;
-    if (room.status === 'waiting') {
-      room.players = room.players.filter((candidate) => candidate.id !== player.id);
-    } else {
-      // Keep the seat in a running game; a bot plays it from now on.
-      player.isBot = true;
-      player.connected = false;
-      player.difficulty = room.difficulty;
-      player.socketId = null;
-    }
+  // Takes a player out of the room and, during a match, out of the game.
+  function removePlayerFromRoom(room, player) {
+    clearTimeout(player.holdTimer);
+    room.players = room.players.filter((candidate) => candidate !== player);
     io.to(room.code).emit('player_left', { playerId: player.id, name: player.name });
-    const humansLeft = room.players.some((candidate) => !candidate.isBot && candidate.connected);
-    if (!humansLeft) {
+    const humans = room.players.filter((candidate) => !candidate.isBot);
+    if (!humans.length) {
       deleteRoom(room);
       return;
     }
     if (room.hostId === player.id) {
-      room.hostId = room.players.find((candidate) => !candidate.isBot && candidate.connected).id;
+      room.hostId = (humans.find((candidate) => candidate.connected) || humans[0]).id;
+    }
+    if (room.pausedBy === player.id) {
+      room.paused = false;
+      room.pausedBy = null;
     }
     broadcastRoom(room);
-    if (room.game) sendState(room);
-    scheduleAutomation(room);
+    if (room.status === 'playing') {
+      const result = removePlayer(room.game, player.id);
+      if (result.ok) applyResult(room, result);
+    }
+    if (!hasHumanOnline(room)) deleteRoomLater(room);
+  }
+
+  function leaveRoom(socket, room, player) {
+    socket.leave(room.code);
+    socket.data.code = null;
+    socket.data.playerId = null;
+    removePlayerFromRoom(room, player);
+  }
+
+  // Keeps the seat of a dropped player for a while. If everyone dropped, the
+  // seats are kept until somebody is back, so nobody loses to an empty room.
+  function holdSeat(room, player) {
+    clearTimeout(player.holdTimer);
+    player.holdTimer = setTimeout(() => {
+      if (room.status === 'playing' && !player.connected && hasHumanOnline(room)) removePlayerFromRoom(room, player);
+    }, seatHoldMs).unref();
   }
 
   io.on('connection', (socket) => {
@@ -178,7 +198,7 @@ export function registerSocketHandlers(io) {
 
     const joinSocket = (room, player) => {
       const previous = membership();
-      if (previous && previous.player !== player) removeFromRoom(socket, previous.room, previous.player);
+      if (previous && previous.player !== player) leaveRoom(socket, previous.room, previous.player);
       player.socketId = socket.id;
       player.connected = true;
       socket.data.code = room.code;
@@ -232,15 +252,21 @@ export function registerSocketHandlers(io) {
       const secretOk = player && typeof payload.secret === 'string' && payload.secret.length === player.secret.length
         && crypto.timingSafeEqual(Buffer.from(payload.secret), Buffer.from(player.secret));
       if (!secretOk || player.isBot) return reject(acknowledge, 'Could not rejoin that room');
+      const roomWasEmpty = !hasHumanOnline(room);
       if (room.status === 'playing') clearTimeout(room.cleanupTimer);
+      clearTimeout(player.holdTimer);
       joinSocket(room, player);
+      if (roomWasEmpty) {
+        room.players.filter((candidate) => !candidate.isBot && !candidate.connected).forEach((candidate) => holdSeat(room, candidate));
+      }
       broadcastRoom(room);
+      if (room.game) socket.emit('game_state', { room: publicRoom(room), game: room.game, events: [] }); // catch up
       scheduleAutomation(room);
       return reply(acknowledge, { ok: true, data: { room: publicRoom(room), game: room.game } });
     });
 
     socket.on('leave_room', inRoom(({ room, player }, _payload, acknowledge) => {
-      removeFromRoom(socket, room, player);
+      leaveRoom(socket, room, player);
       reply(acknowledge, { ok: true });
     }));
 
@@ -305,9 +331,10 @@ export function registerSocketHandlers(io) {
       reply(acknowledge, { ok: true, data: { room: publicRoom(room), game: room.game } });
     }));
 
-    const setPaused = (paused) => inRoom(({ room }, _payload, acknowledge) => {
+    const setPaused = (paused) => inRoom(({ room, player }, _payload, acknowledge) => {
       if (room.status !== 'playing') return reject(acknowledge, 'No match in progress');
       room.paused = paused;
+      room.pausedBy = paused ? player.id : null;
       io.to(room.code).emit(paused ? 'game_paused' : 'game_resumed', { code: room.code });
       sendState(room);
       scheduleAutomation(room);
@@ -320,18 +347,15 @@ export function registerSocketHandlers(io) {
       const member = membership();
       if (!member) return;
       const { room, player } = member;
+      if (player.socketId !== socket.id) return; // already back on a new connection
       if (room.status === 'waiting') {
-        removeFromRoom(socket, room, player);
+        leaveRoom(socket, room, player);
         return;
       }
-      // Hold the seat for reconnect_player; automation covers the turns meanwhile.
       player.connected = false;
       player.socketId = null;
-      if (!room.players.some((candidate) => !candidate.isBot && candidate.connected)) {
-        clearTimeout(room.botTimer);
-        clearTimeout(room.cleanupTimer);
-        room.cleanupTimer = setTimeout(() => deleteRoom(room), FINISHED_ROOM_TTL_MS).unref();
-      }
+      holdSeat(room, player);
+      if (!hasHumanOnline(room)) deleteRoomLater(room);
       broadcastRoom(room);
       scheduleAutomation(room);
     });

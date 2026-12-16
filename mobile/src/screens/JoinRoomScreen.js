@@ -5,7 +5,7 @@ import CodeTiles from '../components/CodeTiles';
 import { JoinArt } from '../components/HomeArt';
 import PrimaryButton from '../components/PrimaryButton';
 import { useSettings } from '../settings/SettingsContext';
-import { call, setSession } from '../socket/socketClient';
+import { WAKE_TIMEOUT_MS, call, setSession } from '../socket/socketClient';
 import { colors } from '../theme/colors';
 
 const CODE_LENGTH = 6;
@@ -26,7 +26,7 @@ export default function JoinRoomScreen({ navigation }) {
     }
     setBusy(true);
     setError(null);
-    const response = await call('join_room', { code, name: settings.playerName });
+    const response = await call('join_room', { code, name: settings.playerName }, WAKE_TIMEOUT_MS);
     setBusy(false);
     if (!response.ok) {
       setError(response.message);

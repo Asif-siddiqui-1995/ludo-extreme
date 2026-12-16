@@ -2,8 +2,18 @@ import { io } from 'socket.io-client';
 
 export const SOCKET_URL = process.env.EXPO_PUBLIC_SOCKET_URL || 'http://localhost:3001';
 
+// For the first call of an online match: a hosted server that went to sleep can
+// take about a minute to wake up.
+export const WAKE_TIMEOUT_MS = 75000;
+
 let socket;
 let session = null; // { code, playerId, secret } of the room we are seated in
+let seatLostHandler = null;
+
+// Called when we come back too late and the server has given up our seat.
+export function onSeatLost(handler) {
+  seatLostHandler = handler;
+}
 
 export function getSocket() {
   if (!socket) {
@@ -14,7 +24,11 @@ export function getSocket() {
     });
     // After a dropped connection, reclaim our seat with the credential the server gave us.
     socket.io.on('reconnect', () => {
-      if (session) socket.emit('reconnect_player', session, () => {});
+      if (session) socket.emit('reconnect_player', session, (response) => {
+        if (response?.ok) return;
+        session = null;
+        seatLostHandler?.();
+      });
     });
   }
   return socket;

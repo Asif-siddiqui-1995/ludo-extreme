@@ -19,14 +19,14 @@ export default function ToggleRow({ label, hint, icon, value, onChange, s = 1, l
       onPress={() => onChange(!value)}
       style={[styles.row, { paddingVertical: 10 * s }, !last && styles.rowDivider]}
     >
-      {icon ? <View style={[styles.icon, { width: 42 * s, height: 42 * s, borderRadius: 13 * s, marginRight: 12 * s }, !value && styles.iconOff]}>{icon}</View> : null}
+      {icon ? <View style={[styles.icon, { width: 42 * s, height: 42 * s, borderRadius: 21 * s, marginRight: 12 * s }]}>{icon}</View> : null}
       <View style={styles.text}>
         <Text style={[styles.label, { fontSize: 16 * s }]}>{label}</Text>
         {hint ? <Text style={[styles.hint, { fontSize: 12 * s }]}>{hint}</Text> : null}
       </View>
       <View style={[styles.track, { width: 64 * s, height: 34 * s, borderRadius: 17 * s }, value && styles.trackOn]}>
         <Text allowFontScaling={false} style={[styles.state, { fontSize: 11 * s }, value ? { left: 9 * s } : { right: 8 * s }]}>{value ? 'ON' : 'OFF'}</Text>
-        <Animated.View style={[styles.knob, { width: 28 * s, height: 28 * s, borderRadius: 14 * s, left: 1 * s, transform: [{ translateX }] }]} />
+        <Animated.View style={[styles.knob, { width: 28 * s, height: 28 * s, borderRadius: 14 * s, left: 3 * s, transform: [{ translateX }] }]} />
       </View>
     </Pressable>
   );
@@ -34,14 +34,13 @@ export default function ToggleRow({ label, hint, icon, value, onChange, s = 1, l
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
-  rowDivider: { borderBottomWidth: 1, borderBottomColor: '#FFE08A33' },
-  icon: { backgroundColor: '#1769E0', borderWidth: 2, borderColor: colors.rim, alignItems: 'center', justifyContent: 'center' },
-  iconOff: { backgroundColor: '#3A4A73' },
+  rowDivider: { borderBottomWidth: 1, borderBottomColor: colors.border },
+  icon: { backgroundColor: colors.well, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, paddingRight: 10 },
-  label: { color: colors.text, fontWeight: '900' },
-  hint: { color: colors.muted, fontWeight: '600', marginTop: 2 },
-  track: { backgroundColor: '#3A4A73', borderWidth: 2, borderColor: colors.rim, justifyContent: 'center' },
-  trackOn: { backgroundColor: '#159A41' },
+  label: { color: colors.text, fontWeight: '800' },
+  hint: { color: colors.muted, fontWeight: '500', marginTop: 2 },
+  track: { backgroundColor: '#6B7285', justifyContent: 'center' },
+  trackOn: { backgroundColor: '#128A3D' },
   state: { position: 'absolute', color: '#FFFFFF', fontWeight: '900' },
-  knob: { position: 'absolute', backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: colors.rimShade },
+  knob: { position: 'absolute', backgroundColor: '#FFFFFF' },
 });

@@ -4,7 +4,7 @@ import Screen, { useScale } from '../components/Screen';
 import ModeCard from '../components/ModeCard';
 import { CreateArt, GlobeArt, JoinArt } from '../components/HomeArt';
 import { SOCKET_URL } from '../socket/socketClient';
-import { colors } from '../theme/colors';
+import { colors, pastels } from '../theme/colors';
 import { DESIGN_WIDTH } from '../theme/scale';
 
 export default function ModeSelectionScreen({ navigation }) {
@@ -13,7 +13,7 @@ export default function ModeSelectionScreen({ navigation }) {
   const cardWidth = Math.floor((Math.min(width, DESIGN_WIDTH * s) - (36 + 12) * s) / 2);
   const card = { width: cardWidth, height: Math.round(190 * s), scale: s };
   return (
-    <Screen title="Play Online" subtitle="Play with friends anywhere" onBack={() => navigation.goBack()} focus={0.36}>
+    <Screen title="Play Online" subtitle="Play with friends anywhere" onBack={() => navigation.goBack()}>
       <View style={[styles.center, { gap: 26 * s }]}>
         <GlobeArt height={210 * s} />
         <View style={[styles.cards, { gap: 12 * s }]}>
@@ -22,7 +22,7 @@ export default function ModeSelectionScreen({ navigation }) {
             id="create"
             title="Create Room"
             subtitle="Host and invite friends"
-            colors={['#7BE66B', '#159A41', '#07591F']}
+            colors={pastels.green}
             art={<CreateArt height={112 * s} />}
             onPress={() => navigation.navigate('CreateRoom')}
           />
@@ -31,7 +31,7 @@ export default function ModeSelectionScreen({ navigation }) {
             id="join"
             title="Join Room"
             subtitle="Enter a 6-character code"
-            colors={['#FFC163', '#F2700C', '#8F3B00']}
+            colors={pastels.orange}
             art={<JoinArt height={112 * s} />}
             onPress={() => navigation.navigate('JoinRoom')}
           />
@@ -45,5 +45,5 @@ export default function ModeSelectionScreen({ navigation }) {
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   cards: { flexDirection: 'row' },
-  server: { color: colors.muted, fontWeight: '700', textAlign: 'center' },
+  server: { color: colors.muted, fontWeight: '600', textAlign: 'center' },
 });

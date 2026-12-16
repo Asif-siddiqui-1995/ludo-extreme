@@ -1,7 +1,7 @@
 import React, { memo, useEffect, useMemo } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 
-export const CONFETTI_COLORS = ['#F3232C', '#00A650', '#FFDC00', '#1683B2', '#FFFFFF', '#FFC928'];
+export const CONFETTI_COLORS = ['#F3232C', '#00A650', '#FFDC00', '#1683B2', '#7A57DE', '#FFB005'];
 
 // Paper confetti falling over the whole area. maxDelay spreads out the start.
 function Confetti({ width, height, count = 28, maxDelay = 2400 }) {

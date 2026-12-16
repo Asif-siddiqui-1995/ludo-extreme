@@ -8,7 +8,7 @@ import PrimaryButton from '../components/PrimaryButton';
 import DifficultyPicker from '../components/DifficultyPicker';
 import { COLORS, cleanDifficulty } from '../game/engine';
 import { useSettings } from '../settings/SettingsContext';
-import { colorLabel, colors } from '../theme/colors';
+import { colorLabel, colors, pastels } from '../theme/colors';
 
 // Seat offsets from the chosen color, so a 2-player game sits opposite.
 const SEAT_OFFSETS = [0, 2, 1, 3];
@@ -25,14 +25,11 @@ export function buildPlayers({ mode, color, count, playerName, difficulty }) {
   });
 }
 
-const TILE_SHADES = {
-  red: ['#FF6B62', '#C8121D'],
-  green: ['#4ED684', '#078040'],
-  yellow: ['#FFEE6B', '#E0A800'],
-  blue: ['#4DBDEB', '#0F6A94'],
-};
+// Outline and check mark of the chosen tile.
+const STRONG = { red: '#D3202A', green: '#128A3D', yellow: '#A87B00', blue: '#1276A6' };
 
 function ColorTile({ color, selected, onPress, s }) {
+  const [top, bottom, border] = pastels[color];
   return (
     <Pressable
       accessibilityRole="radio"
@@ -41,13 +38,11 @@ function ColorTile({ color, selected, onPress, s }) {
       onPress={onPress}
       style={({ pressed }) => [
         styles.tile,
-        { borderRadius: 18 * s, height: 76 * s, paddingHorizontal: 10 * s },
-        selected && styles.tileSelected,
+        { borderRadius: 18 * s, height: 76 * s, paddingHorizontal: 10 * s, borderColor: selected ? STRONG[color] : border },
         pressed && { transform: [{ scale: 0.96 }] },
       ]}
     >
-      <GradientFill id={`tile-${color}`} from={TILE_SHADES[color][0]} to={TILE_SHADES[color][1]} />
-      <View style={styles.tileGloss} />
+      <GradientFill id={`tile-${color}`} from={top} to={bottom} />
       <Svg width={46 * s} height={62 * s} viewBox="0 0 46 62">
         <Defs>{pinGradients()}</Defs>
         <PinRing x={23} y={50} r={11} />
@@ -55,9 +50,9 @@ function ColorTile({ color, selected, onPress, s }) {
       </Svg>
       <Text style={[styles.tileText, { fontSize: 18 * s }]}>{colorLabel(color)}</Text>
       {selected ? (
-        <View style={[styles.check, { width: 28 * s, height: 28 * s, borderRadius: 14 * s, top: 8 * s, right: 8 * s }]}>
-          <Svg width={16 * s} height={16 * s} viewBox="0 0 24 24">
-            <Path d="M4 12.5 L10 18 L20 6" stroke="#0E2A6B" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <View style={[styles.check, { width: 24 * s, height: 24 * s, borderRadius: 12 * s, top: 7 * s, right: 7 * s, backgroundColor: STRONG[color] }]}>
+          <Svg width={14 * s} height={14 * s} viewBox="0 0 24 24">
+            <Path d="M4 12.5 L10 18 L20 6" stroke="#FFFFFF" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
           </Svg>
         </View>
       ) : null}
@@ -115,9 +110,7 @@ const styles = StyleSheet.create({
   body: { flexGrow: 1, justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   gridCell: { width: '48%', flexGrow: 1 },
-  tile: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 3, borderColor: '#FFFFFF55', overflow: 'hidden' },
-  tileSelected: { borderColor: colors.gold, borderWidth: 4 },
-  tileGloss: { position: 'absolute', top: 0, left: 0, right: 0, height: '45%', backgroundColor: '#FFFFFF', opacity: 0.18 },
-  tileText: { color: '#FFFFFF', fontWeight: '900', textShadowColor: '#0007', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 2 },
-  check: { position: 'absolute', backgroundColor: colors.gold, borderWidth: 2, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  tile: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 2.5, overflow: 'hidden' },
+  tileText: { color: colors.text, fontWeight: '800' },
+  check: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
 });

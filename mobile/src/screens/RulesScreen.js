@@ -5,8 +5,8 @@ import { Crown } from '../components/Celebration';
 import Dice3D from '../components/Dice3D';
 import Pin, { PinRing, pinGradients } from '../components/Pin';
 import PrimaryButton from '../components/PrimaryButton';
-import Screen, { useScale } from '../components/Screen';
-import { colors } from '../theme/colors';
+import Screen, { Card, useScale } from '../components/Screen';
+import { colors, pastels } from '../theme/colors';
 
 const Picture = ({ size, children }) => (
   <Svg width={size} height={size} viewBox="0 0 60 60"><Defs>{pinGradients()}</Defs>{children}</Svg>
@@ -16,13 +16,13 @@ const RULES = [
   {
     title: 'Start',
     text: 'Roll a 6 to release a token onto your start square.',
-    tint: '#118A38',
+    tint: pastels.green,
     picture: (size) => <Dice3D size={size} value={6} />,
   },
   {
     title: 'Bonus rolls',
     text: 'Rolling a 6, capturing a token, or bringing a token home earns another roll. After two 6s in a row, the next roll is never a 6.',
-    tint: '#1560D2',
+    tint: pastels.blue,
     picture: (size) => (
       <View style={{ width: size, height: size }}>
         <View style={{ position: 'absolute', left: 0, top: 0 }}><Dice3D size={size * 0.68} value={6} /></View>
@@ -33,7 +33,7 @@ const RULES = [
   {
     title: 'Captures',
     text: 'A token is only knocked out when an opponent lands exactly on its square. It runs back to its base and must roll a 6 to come out again.',
-    tint: '#C8121D',
+    tint: pastels.red,
     picture: (size) => (
       <Picture size={size}>
         <PinRing x={36} y={48} r={9} />
@@ -45,7 +45,7 @@ const RULES = [
   {
     title: 'One per square',
     text: 'Two of your own tokens can never be on the same square. The dice avoids numbers that would put them together.',
-    tint: '#6B35D6',
+    tint: pastels.purple,
     picture: (size) => (
       <Picture size={size}>
         <PinRing x={30} y={48} r={10} />
@@ -56,7 +56,7 @@ const RULES = [
   {
     title: 'Kill chance',
     text: 'If your token stops up to 17 squares in front of an opponent, their dice can line up the exact roll(s) to land on it: never on Easy, and more often on each harder level, even if they first need a 6 to come out of base. This works for you against them too. Tokens on the last 13 squares before their home lane are protected from this.',
-    tint: '#E0620A',
+    tint: pastels.orange,
     highlighted: true,
     picture: (size) => (
       <Picture size={size}>
@@ -70,7 +70,7 @@ const RULES = [
   {
     title: 'Safe squares',
     text: 'Start squares and star squares are safe: no captures there.',
-    tint: '#D99A00',
+    tint: pastels.yellow,
     picture: (size) => (
       <Picture size={size}>
         <Polygon points="30,4 38,22 57,23.5 42.5,36 47,55 30,44.5 13,55 17.5,36 3,23.5 22,22" fill="#FFE784" stroke="#8A5600" strokeWidth={3} strokeLinejoin="round" />
@@ -80,7 +80,7 @@ const RULES = [
   {
     title: 'Winning',
     text: 'You need the exact roll to move a token home. Bring all four home to win.',
-    tint: '#118A38',
+    tint: pastels.green,
     picture: (size) => <Crown size={size} />,
   },
 ];
@@ -91,15 +91,15 @@ export default function RulesScreen({ navigation }) {
     <Screen title="How to Play" onBack={() => navigation.goBack()}>
       <ScrollView style={styles.scroll} contentContainerStyle={{ gap: 12 * s, paddingBottom: 16 * s }} showsVerticalScrollIndicator={false}>
         {RULES.map(({ title, text, tint, highlighted, picture }, index) => (
-          <View key={title} style={[styles.card, { borderRadius: 20 * s, padding: 12 * s }, highlighted && styles.cardHighlighted]}>
-            <View style={[styles.picture, { width: 70 * s, height: 70 * s, borderRadius: 18 * s, marginRight: 12 * s, backgroundColor: tint }]}>
+          <Card key={title} highlighted={highlighted} style={styles.card}>
+            <View style={[styles.picture, { width: 70 * s, height: 70 * s, borderRadius: 18 * s, marginRight: 12 * s, backgroundColor: tint[1], borderColor: tint[2] }]}>
               {picture(54 * s)}
             </View>
             <View style={styles.text}>
               <Text style={[styles.title, { fontSize: 16 * s }]}>{index + 1}. {title}</Text>
               <Text style={[styles.rule, { fontSize: 14 * s, lineHeight: 20 * s }]}>{text}</Text>
             </View>
-          </View>
+          </Card>
         ))}
       </ScrollView>
       <PrimaryButton title="Got It" onPress={() => navigation.goBack()} style={{ marginTop: 8 * s }} />
@@ -109,10 +109,9 @@ export default function RulesScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   scroll: { flex: 1 },
-  card: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: colors.panel, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.rim, borderBottomColor: colors.rimShade },
-  cardHighlighted: { backgroundColor: '#2A1C6BF0' },
-  picture: { alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.rim },
+  card: { flexDirection: 'row', alignItems: 'flex-start' },
+  picture: { alignItems: 'center', justifyContent: 'center', borderWidth: 1.5 },
   text: { flex: 1 },
-  title: { color: colors.gold, fontWeight: '900', marginBottom: 3, letterSpacing: 0.4 },
-  rule: { color: '#E4ECFF', fontWeight: '600' },
+  title: { color: colors.text, fontWeight: '800', marginBottom: 3 },
+  rule: { color: colors.muted, fontWeight: '500' },
 });
