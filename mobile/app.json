@@ -3,6 +3,7 @@
     "name": "Ludo Extreme",
     "slug": "ludo-extreme",
     "version": "1.0.0",
+    "icon": "./assets/icon.png",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "backgroundColor": "#FAF8F7",
@@ -10,7 +11,8 @@
       "package": "com.ludoextreme.game",
       "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#143A8E"
+        "backgroundColor": "#143A8E",
+        "foregroundImage": "./assets/adaptive-icon.png"
       }
     },
     "extra": {
